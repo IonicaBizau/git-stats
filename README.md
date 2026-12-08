@@ -286,7 +286,9 @@ pageres out.html 775x250
 Putting it all together, this one-liner generates a dated image of your calendar and displays it in the terminal using [`imgcat`](https://github.com/eddieantonio/imgcat) (this requires a terminal emulator which can display images, such as iTerm2; skip the last command otherwise):
 
 ```sh
+
 TMP="$(mktemp).html"; OUT="gitstats-$(date '+%Y-%m-%d')"; git-stats --raw | git-stats-html -o "$TMP" && pageres "$TMP" 775x250 --filename="$OUT" --overwrite && imgcat "$OUT.png"
+
 ```
 
 
