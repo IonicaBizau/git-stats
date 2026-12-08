@@ -32,7 +32,9 @@ try {
 Moment.suppressDeprecationWarnings = true;
 
 new Tilda(`${__dirname}/../package.json`, {
-    options: [
+    // `--no-merges` would be parsed as `--merges=false`, so we map it to `-m`
+    argv: process.argv.slice(2).map(c => c === "--no-merges" ? "-m" : c)
+  , options: [
         {
             opts: ["record"]
           , desc: "Records a new commit. Don't use this unless you are a mad scientist. If you are a developer just use this option as part of the module."
@@ -56,7 +58,8 @@ new Tilda(`${__dirname}/../package.json`, {
         }
       ,{
             opts: ["A", "author"]
-          , desc: "Filter author related contributions in the current repository."
+          , desc: "Only counts the commits of the matching authors (a pattern passed to `git log --author`). Works with --global-activity, --authors and --author-stats."
+          , name: "author"
         }
       , {
             opts: ["S", "author-stats"]
@@ -87,6 +90,10 @@ new Tilda(`${__dirname}/../package.json`, {
           , desc: "Shows global activity calendar in the current repository."
         }
       , {
+            opts: ["m", "no-merges"]
+          , desc: "Ignores the merge commits (like `git log --no-merges`). Works with --global-activity, --authors and --author-stats."
+        }
+      , {
             opts: ["r", "raw"]
           , desc: "Outputs a dump of the raw JSON data."
         }
@@ -96,11 +103,13 @@ new Tilda(`${__dirname}/../package.json`, {
       , "git-stats -l # Light mode"
       , "git-stats -s '1 January, 2012' # All the commits from 1 January 2012 to now"
       , "git-stats -s '1 January, 2012' -u '31 December, 2012' # All the commits from 2012"
+      , "git-stats -g -A 'Alice' # Global activity calendar showing only Alice's commits"
+      , "git-stats -g --no-merges # Global activity calendar without merge commits"
       , "git-stats -S # Shows author additions/deletions statistics pie chart"
       , "git-stats -S -M additions # Shows only additions statistics"
       , "git-stats -S -M deletions # Shows only deletions statistics"
     ]
-  , notes: "Your commit history is kept in ~/.git-stats by default. You can create ~/.git-stats-config.js to specify different defaults."
+  , notes: "Your commit history is kept in $XDG_STATE_HOME/git-stats/git-stats.json (~/.local/state/git-stats/git-stats.json) by default, or in ~/.git-stats if that file already exists. You can create $XDG_CONFIG_HOME/git-stats/git-stats-config.js (~/.config/git-stats/git-stats-config.js) or ~/.git-stats-config.js to specify different defaults."
 }).main(action => {
 
     let recordOpt = action.options.record
@@ -115,6 +124,7 @@ new Tilda(`${__dirname}/../package.json`, {
       , authorOpt = action.options.author
       , authorStatsOpt = action.options.authorStats
       , statsModeOpt = action.options.statsMode
+      , noMergesOpt = action.options.noMerges
       ;
 
     let options = {};
@@ -184,6 +194,11 @@ new Tilda(`${__dirname}/../package.json`, {
     // Add the author opt
     if(authorOpt.is_provided){
       options.author = authorOpt.value
+    }
+
+    // Ignore merge commits
+    if (noMergesOpt.is_provided || GitStats.config.no_merges) {
+        options.no_merges = true;
     }
 
     // Handle authors

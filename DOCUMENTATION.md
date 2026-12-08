@@ -11,7 +11,8 @@ You can see below the API reference of this module.
 - **GitStats** The `GitStats` instance.
 
 ### `getConfig(callback)`
-Fetches the configuration object from file (`~/.git-stats-config.js`).
+Fetches the configuration object from file (`~/.git-stats-config.js` if
+it exists, otherwise `$XDG_CONFIG_HOME/git-stats/git-stats-config.js`).
 
 #### Params
 - **Function** `callback`: The callback function.
@@ -126,6 +127,8 @@ Creates an array with the authors of a git repository.
  - `repo` (String): The repository path.
  - `start` (String): The start date.
  - `end` (String): The end date.
+ - `author` (String): If provided, only the commits of the matching authors will be counted.
+ - `no_merges` (Boolean): If `true`, the merge commits will be ignored.
 - **Function** `callback`: The callback function.
 
 #### Return
@@ -154,6 +157,8 @@ Creates an array with the authors and their additions/deletions statistics.
  - `start` (String): The start date.
  - `end` (String): The end date.
  - `mode` (String): 'additions', 'deletions', or 'both' (default: 'both').
+ - `author` (String): If provided, only the commits of the matching authors will be counted.
+ - `no_merges` (Boolean): If `true`, the merge commits will be ignored.
 - **Function** `callback`: The callback function.
 
 #### Return
@@ -186,8 +191,20 @@ Creates the global contributions calendar (all commits made by all committers).
  - `end` (String): The end date.
  - `theme` (String|Object): The calendar theme.
  - `raw` (Boolean): If `true`, the raw JSON will be displayed.
+ - `author` (String): If provided, only the commits of the matching authors will be displayed.
+ - `no_merges` (Boolean): If `true`, the merge commits will be ignored.
 - **Function** `callback`: The callback function.
 
 #### Return
 - **GitStats** The `GitStats` instance.
 
+### `logFilterArgs(options)`
+Creates the extra `git log` arguments used to filter the commits.
+
+#### Params
+- **Object** `options`: An object containing the following fields:
+ - `author` (String): If provided, only the commits of the matching authors will be included (`--author`).
+ - `no_merges` (Boolean): If `true`, the merge commits will be ignored (`--no-merges`).
+
+#### Return
+- **Array** The git arguments.

@@ -49,6 +49,9 @@ Local git statistics including GitHub-like contributions calendars.
 
 Options:
   -r, --raw                Outputs a dump of the raw JSON data.
+  -m, --no-merges          Ignores the merge commits (like `git log
+                           --no-merges`). Works with --global-activity,
+                           --authors and --author-stats.
   -g, --global-activity    Shows global activity calendar in the current
                            repository.
   -d, --data <path>        Sets a custom data store file.
@@ -58,8 +61,9 @@ Options:
                            'both' (default: 'both').
   -S, --author-stats       Shows a pie chart with author additions/deletions
                            statistics.
-  -A, --author             Filter author related contributions in the current
-                           repository.
+  -A, --author <author>    Only counts the commits of the matching authors (a
+                           pattern passed to `git log --author`). Works with
+                           --global-activity, --authors and --author-stats.
   -a, --authors            Shows a pie chart with the author related
                            contributions in the current repository.
   -u, --until <date>       Optional end date.
@@ -75,12 +79,18 @@ Examples:
   $ git-stats -l # Light mode
   $ git-stats -s '1 January, 2012' # All the commits from 1 January 2012 to now
   $ git-stats -s '1 January, 2012' -u '31 December, 2012' # All the commits from 2012
+  $ git-stats -g -A 'Alice' # Global activity calendar showing only Alice's commits
+  $ git-stats -g --no-merges # Global activity calendar without merge commits
   $ git-stats -S # Shows author additions/deletions statistics pie chart
   $ git-stats -S -M additions # Shows only additions statistics
   $ git-stats -S -M deletions # Shows only deletions statistics
 
-Your commit history is kept in ~/.git-stats by default. You can create
-~/.git-stats-config.js to specify different defaults.
+Your commit history is kept in $XDG_STATE_HOME/git-stats/git-stats.json
+(~/.local/state/git-stats/git-stats.json) by default, or in ~/.git-stats if that
+file already exists. You can create
+$XDG_CONFIG_HOME/git-stats/git-stats-config.js
+(~/.config/git-stats/git-stats-config.js) or ~/.git-stats-config.js to specify
+different defaults.
 
 Documentation can be found at https://github.com/IonicaBizau/git-stats.
 ```
@@ -147,10 +157,43 @@ For more detailed documentation, check out the repository: https://github.com/Io
 
 If want to get even more GitHub stats in your terminal, you may want to try [`github-stats`](https://github.com/IonicaBizau/github-stats)--this is like `git-stats` but with data taken from GitHub.
 
+## Repository statistics
+
+
+Besides your own calendar, `git-stats` can show statistics about the repository in the current directory:
+
+```sh
+# Global activity calendar (all the commits made by all the committers)
+$ git-stats -g
+
+# Global activity calendar showing only the commits of the matching authors
+# (the value is passed to `git log --author`, so it can be a name, an email or a pattern)
+$ git-stats -g -A 'Alice'
+
+# Pie chart with the number of commits per author
+$ git-stats -a
+
+# Pie chart with the number of added and removed lines per author
+$ git-stats -S
+
+# Only the added (or removed) lines
+$ git-stats -S -M additions
+$ git-stats -S -M deletions
+
+# Use --raw to get the numbers (including the additions and deletions) as JSON
+$ git-stats -S --raw
+
+# Ignore the merge commits (like `git log --no-merges`)
+$ git-stats -g --no-merges
+```
+
+
+The `--author` and `--no-merges` options work with `--global-activity`, `--authors` and `--author-stats`.
+
 ## Using the configuration file
 
 
-You can tweak the git-stats behavior using a configuration file in your home directory: `~/.git-stats-config.js`.
+You can tweak the git-stats behavior using a configuration file: `$XDG_CONFIG_HOME/git-stats/git-stats-config.js` (`$XDG_CONFIG_HOME` defaults to `~/.config`). For backwards compatibility, `~/.git-stats-config.js` is used instead if it exists.
 
 This file should export an object, like below (defaults are listed):
 
@@ -160,7 +203,9 @@ module.exports = {
     "theme": "DARK"
 
     // The file where the commit hashes will be stored
-  , "path": "~/.git-stats"
+    // Defaults to `$XDG_STATE_HOME/git-stats/git-stats.json` (`$XDG_STATE_HOME` defaults to `~/.local/state`)
+    // or to `~/.git-stats` if that file already exists
+  , "path": undefined
 
     // [DEPRECATED] First day of the week https://github.com/IonicaBizau/git-stats/issues/121
   , first_day: "Sun"
@@ -180,6 +225,11 @@ module.exports = {
     // No global activity by default
     // If true, this will enable the global activity calendar in the current project
   , global_activity: false
+
+    // Include merge commits by default
+    // If true, merge commits will be ignored (like `git log --no-merges`)
+    // in the global activity calendar and the authors statistics
+  , no_merges: false
 };
 ```
 
@@ -229,6 +279,14 @@ npm install -g pageres-cli
 
 pageres out.html 775x250
 
+```
+
+
+
+Putting it all together, this one-liner generates a dated image of your calendar and displays it in the terminal using [`imgcat`](https://github.com/eddieantonio/imgcat) (this requires a terminal emulator which can display images, such as iTerm2; skip the last command otherwise):
+
+```sh
+TMP="$(mktemp).html"; OUT="gitstats-$(date '+%Y-%m-%d')"; git-stats --raw | git-stats-html -o "$TMP" && pageres "$TMP" 775x250 --filename="$OUT" --overwrite && imgcat "$OUT.png"
 ```
 
 
