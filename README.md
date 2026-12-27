@@ -10,6 +10,8 @@
 
 > Local git statistics including GitHub-like contributions calendars.
 
+:briefcase: I build backend systems, data extraction pipelines, API integrations, AI-powered agents and autonomous workflows, and business automation solutions for clients worldwide. **[Let's work together!](mailto:contact@ionicabizau.net?subject=Project%20inquiry%20via%20git-stats)**
+
 I'd be curious to see your calendar with all your commits. Ping me on Twitter ([**@IonicaBizau**](https://twitter.com/IonicaBizau)). :smile: Until then, here's my calendar:
 
 ![](http://i.imgur.com/PpM0i3v.png "")
@@ -331,6 +333,20 @@ There are a few ways to get help:
  1. Please [post questions on Stack Overflow](https://stackoverflow.com/questions/ask). You can open issues with questions, as long as you add a link to your Stack Overflow question.
  2. For bug reports and feature requests, open issues. :bug:
  3. For direct and quick help, you can [use Codementor](https://www.codementor.io/johnnyb). :rocket:
+
+## :briefcase: Work With Me
+
+Using `git-stats` at work, or need something custom? I'm available for client projects:
+
+ - **Backend systems**—APIs, services and databases, designed, built and maintained.
+ - **Data extraction pipelines**—websites and documents turned into clean, structured data.
+ - **API integrations**—the tools you already use, connected and in sync.
+ - **AI-powered agents and autonomous workflows**—multi-step work done with less manual effort.
+ - **Business automation**—repetitive tasks taken off your team's plate.
+
+Tell me what you want to build, your deadline and your budget range, and we'll take it from there.
+
+:mailbox: **[Tell me about your project](mailto:contact@ionicabizau.net?subject=Project%20inquiry%20via%20git-stats)** (contact@ionicabizau.net)
 
 ## :newspaper: Press Highlights
 
